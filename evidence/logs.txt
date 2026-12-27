@@ -1,0 +1,17 @@
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-026" http://localhost:3000/api/health
+HTTP/1.1 200 OK
+x-correlation-id: exam-FA23-BCS-026
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Sun, 27 Dec 2026 17:28:31 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"ok","uptime":12.739960184,"timestamp":"2026-12-27T17:28:31.566Z","dependencies":{"api":"up"}}
+
+Server log lines for this request:
+{"level":30,"time":"2026-12-27T17:28:31.564Z","service":"study-room-booking","correlationId":"exam-FA23-BCS-026","method":"GET","path":"/api/health","msg":"request received"}
+{"level":30,"time":"2026-12-27T17:28:31.566Z","service":"study-room-booking","correlationId":"exam-FA23-BCS-026","method":"GET","path":"/api/v1/resources?page=1&limit=1","status":200,"ms":1,"msg":"api call"}
+{"level":30,"time":"2026-12-27T17:28:31.566Z","service":"study-room-booking","correlationId":"exam-FA23-BCS-026","status":200,"api":"up","msg":"health check completed"}

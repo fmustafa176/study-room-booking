@@ -1,0 +1,23 @@
+# Rendering decisions
+
+Variant 2: study room (A), booking (B). A booking that overlaps another one returns 409.
+The registration number ends in 6, and 6 mod 4 = 2.
+
+| Page | Strategy | Reason |
+| --- | --- | --- |
+| `/` | SSG (`dynamic = "force-static"`) | The text is the same for everyone and only changes when the site is deployed, so it is built once and served from the CDN. |
+| `/resources` | SSR, not cached (`dynamic = "force-dynamic"`, `cache: "no-store"`) | The result depends on `q` and `page` in the URL. There are too many combinations to prebuild, and availability should be current. |
+| `/resources/[id]` | ISR (`revalidate = 60`) | Room details rarely change but are read often. Pages are prebuilt and refreshed at most once a minute. A slightly old page is safe because the API makes the final check when a booking is made. |
+| `/dashboard` | Client Component with TanStack Query, in a static shell | The list is private to one user and changes as they book. Optimistic updates and rollback need state in the browser. |
+| `/staff` | SSR (`dynamic = "force-dynamic"`) | The server checks the role in the session on every request before sending staff data, so it must never be cached. |
+| `/login` | SSG shell with a Client Component form | The page is the same for everyone; only the form needs browser state. |
+| `/forbidden` | SSG | Fixed message with no data. |
+
+## Other choices
+
+- **Server Components are the default.** Client Components are the providers, navigation bar, error page and the forms and lists that need state.
+- **The navigation bar reads the session in the browser.** Reading it in the root layout would make every page dynamic and remove SSG and ISR.
+- **The browser never receives the API access token.** It stays in NextAuth's encrypted, HTTP-only cookie. The browser calls this app's route handlers, which add the token.
+- **`proxy.ts` is the middleware.** Next.js 16 renamed `middleware.ts` to `proxy.ts`; the job is the same.
+- **The staff role is checked twice**: in `proxy.ts`, and again in `app/staff/page.tsx` and the staff route handler (`lib/route.ts`).
+- **`cacheComponents` is off** because it does not support the `revalidate` route setting used for ISR.
