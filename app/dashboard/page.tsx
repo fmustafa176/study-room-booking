@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "My bookings" };
 export default function DashboardPage() {
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">My bookings</h1>
+      <h1>My bookings</h1>
       <Suspense fallback={<p className="mt-6 text-muted">Loading…</p>}><BookingsDashboard /></Suspense>
     </>
   );

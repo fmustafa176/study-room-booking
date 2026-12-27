@@ -15,31 +15,31 @@ export default function NavBar() {
   ];
 
   return (
-    <header className="border-b border-line bg-white">
-      <nav aria-label="Main" className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
-        <Link href="/" className="mr-auto font-semibold whitespace-nowrap">Campus Study Rooms</Link>
+    <header className="bg-sign">
+      <nav aria-label="Main" className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 px-4 py-2 sm:px-6">
+        <Link href="/" className="w-full pt-2 text-lg sm:mr-auto sm:w-auto sm:py-2.5 font-extrabold whitespace-nowrap">Campus Study Rooms</Link>
         {links.map(([href, label]) => (
           <Link
             key={href}
             href={href}
             aria-current={pathname.startsWith(href) ? "page" : undefined}
-            className="whitespace-nowrap underline-offset-8 hover:underline aria-[current=page]:underline"
+            className="border-b-4 border-transparent pt-3 pb-2 font-bold whitespace-nowrap hover:border-ink/30 aria-[current=page]:border-ink"
           >
             {label}
           </Link>
         ))}
         {session ? (
           <button
-            className="link cursor-pointer whitespace-nowrap"
+            className="cursor-pointer border-b-4 border-transparent pt-3 pb-2 whitespace-nowrap hover:border-ink/30"
             onClick={() => {
               queryClient.clear();
               signOut({ callbackUrl: "/" });
             }}
           >
-            Log out {session.user.name}
+            Log out<span className="hidden sm:inline"> {session.user.name}</span>
           </button>
         ) : (
-          status === "unauthenticated" && <Link href="/login" className="link whitespace-nowrap">Log in</Link>
+          status === "unauthenticated" && <Link href="/login" className="border-b-4 border-transparent pt-3 pb-2 whitespace-nowrap hover:border-ink/30">Log in</Link>
         )}
       </nav>
     </header>

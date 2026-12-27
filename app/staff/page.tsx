@@ -24,18 +24,18 @@ export default async function StaffPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">Staff</h1>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[20rem_1fr]">
+      <h1>Staff</h1>
+      <div className="mt-8 grid items-start gap-12 lg:grid-cols-[18rem_1fr]">
         <StatusForm />
-        <section className="panel overflow-x-auto">
-          <h2 className="text-lg font-semibold">Room overview</h2>
+        <section className="overflow-x-auto">
+          <h2>Room overview</h2>
           <table className="mt-3 w-full text-left">
-            <thead className="text-sm text-muted">
-              <tr><th className="py-2 pr-4 font-medium">Room</th><th className="py-2 pr-4 font-medium">Capacity</th><th className="py-2 font-medium">State</th></tr>
+            <thead className="border-b-2 border-ink">
+              <tr><th className="py-2 pr-4 font-bold">Room</th><th className="py-2 pr-4 font-bold">Capacity</th><th className="py-2 font-bold">State</th></tr>
             </thead>
             <tbody>
               {data.map((room) => (
-                <tr key={room.id} className="border-t border-line">
+                <tr key={room.id} className="border-b border-line">
                   <td className="py-2.5 pr-4">{room.name}</td>
                   <td className="py-2.5 pr-4 tabular-nums">{room.capacity}</td>
                   <td className="py-2.5"><Availability available={room.available} /></td>

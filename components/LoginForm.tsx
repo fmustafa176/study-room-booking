@@ -37,16 +37,16 @@ export default function LoginForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-5 grid gap-4">
-      <label className="grid gap-1.5">
-        <span className="font-medium">Username</span>
+    <form onSubmit={submit} className="mt-8 grid gap-5">
+      <label>
+        <span className="label">Username</span>
         <input name="username" required autoComplete="username" className="field" />
       </label>
-      <label className="grid gap-1.5">
-        <span className="font-medium">Password</span>
+      <label>
+        <span className="label">Password</span>
         <input name="password" type="password" required autoComplete="current-password" className="field" />
       </label>
-      {error && <p role="alert" className="text-red-800">{error}</p>}
+      {error && <p role="alert" className="font-bold text-stop">{error}</p>}
       <button className="btn" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
     </form>
   );

@@ -11,7 +11,9 @@ test("booking form shows a validation message for empty input", async () => {
   expect(screen.getByRole("alert")).toHaveTextContent("Choose a study room.");
 
   await userEvent.selectOptions(screen.getByLabelText("Study room"), "1");
+  await userEvent.clear(screen.getByLabelText("Date"));
   await userEvent.click(screen.getByRole("button", { name: "Book room" }));
-  expect(screen.getByRole("alert")).toHaveTextContent("Enter a start and an end time.");
+  expect(screen.getByRole("alert")).toHaveTextContent("Choose a date.");
+  expect(screen.getByLabelText("Date")).toHaveFocus();
   expect(onSubmit).not.toHaveBeenCalled();
 });

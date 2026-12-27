@@ -20,14 +20,14 @@ test("new booking appears immediately and is rolled back on 409", async () => {
   render(<QueryClientProvider client={client}><StudentBookings /></QueryClientProvider>);
   await screen.findByText(/no bookings yet/);
 
-  fireEvent.change(await screen.findByLabelText("Start"), { target: { value: "2030-01-01T10:00" } });
-  fireEvent.change(screen.getByLabelText("End"), { target: { value: "2030-01-01T11:00" } });
+  fireEvent.change(await screen.findByLabelText("Date"), { target: { value: "2030-01-01" } });
+  fireEvent.change(screen.getByLabelText("Start time"), { target: { value: "10:00" } });
   fireEvent.click(screen.getByRole("button", { name: "Book room" }));
 
   // The API has not answered yet, but the booking is already listed.
-  expect(await screen.findByRole("list", { name: "My bookings" })).toHaveTextContent("Library Room 101");
+  expect(await screen.findByRole("group", { name: "My bookings" })).toHaveTextContent("Library Room 101");
 
   answerPost(json(409, { error: { message } }));
   expect(await screen.findByRole("alert")).toHaveTextContent(message);
-  await waitFor(() => expect(screen.queryByRole("list", { name: "My bookings" })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByRole("group", { name: "My bookings" })).not.toBeInTheDocument());
 });

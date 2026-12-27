@@ -15,26 +15,27 @@ export default function StatusForm() {
 
   return (
     <form
-      className="panel grid gap-4"
+      className="grid gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
         update.mutate({ id: String(form.get("id")).trim(), status: String(form.get("status")) });
       }}
     >
-      <h2 className="text-lg font-semibold">Update a booking</h2>
-      <label className="grid gap-1.5">
-        <span className="font-medium">Booking ID</span>
-        <input name="id" required className="field font-mono" />
+      <h2>Update a booking</h2>
+      <label>
+        <span className="label">Booking ID</span>
+        <input name="id" required autoComplete="off" aria-describedby="id-help" className="field font-mono" />
+        <span id="id-help" className="mt-1.5 block text-muted">Shown to the student under My bookings.</span>
       </label>
-      <label className="grid gap-1.5">
-        <span className="font-medium">New status</span>
+      <label>
+        <span className="label">New status</span>
         <select name="status" className="field capitalize">
           {BOOKING_STATUSES.slice(1).map((s) => <option key={s}>{s}</option>)}
         </select>
       </label>
-      {update.isError && <p role="alert" className="text-red-800">{update.error.message}</p>}
-      {update.isSuccess && <p role="status" className="text-emerald-800">Booking {update.variables.id} is now {update.variables.status}.</p>}
+      {update.isError && <p role="alert" className="font-bold text-stop">{update.error.message}</p>}
+      {update.isSuccess && <p role="status" className="font-bold">Booking {update.variables.id} is now {update.variables.status}.</p>}
       <button className="btn" disabled={update.isPending}>{update.isPending ? "Saving…" : "Update status"}</button>
     </form>
   );

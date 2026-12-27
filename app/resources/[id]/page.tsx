@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import Availability from "@/components/Availability";
+import { people } from "@/components/ResourceCard";
 import { getResource, listResources } from "@/lib/api";
+import { buildingColour } from "@/lib/buildings";
 
 export const revalidate = 60; // ISR: rebuilt at most once a minute
 
@@ -34,20 +36,25 @@ export default async function ResourcePage({ params }: Props) {
   return (
     <>
       <Link href="/resources" className="link">All study rooms</Link>
-      <article className="panel mt-5 max-w-2xl">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight">{room.name}</h1>
-          <Availability available={room.available} />
+      <div className="mt-6 grid items-start gap-10 lg:grid-cols-[1fr_18rem] lg:gap-16">
+        {/* Laid out like the sign on the door */}
+        <header style={{ backgroundColor: buildingColour(room.building) }} className="px-6 pt-5 pb-6 text-white sm:px-8">
+          <p className="text-lg">{room.building}</p>
+          <h1 className="mt-14 sm:mt-24 sm:text-6xl">{room.name}</h1>
+        </header>
+        <div>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-lg">
+            <dt className="text-muted">Seats</dt><dd>{people(room.capacity)}</dd>
+            <dt className="text-muted">Booking</dt><dd><Availability available={room.available} /></dd>
+          </dl>
+          {room.description && <p className="mt-5">{room.description}</p>}
+          {room.available ? (
+            <Link href={`/dashboard?resourceId=${encodeURIComponent(room.id)}`} className="btn mt-6">Book this room</Link>
+          ) : (
+            <p className="mt-6">This room cannot be booked right now. <Link href="/resources" className="link">Find another room</Link></p>
+          )}
         </div>
-        {room.description && <p className="mt-3 text-muted">{room.description}</p>}
-        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5">
-          <div><dt className="text-sm text-muted">Building</dt><dd className="font-medium">{room.building}</dd></div>
-          <div><dt className="text-sm text-muted">Capacity</dt><dd className="font-medium">{room.capacity}</dd></div>
-        </dl>
-        {room.available && (
-          <Link href={`/dashboard?resourceId=${encodeURIComponent(room.id)}`} className="btn mt-6">Book this room</Link>
-        )}
-      </article>
+      </div>
     </>
   );
 }

@@ -5,7 +5,7 @@ const room = { id: "1", name: "Library Room 101", building: "Central Library", c
 
 test("resource card shows whether the room is available", () => {
   const { rerender } = render(<ResourceCard resource={room} />);
-  expect(screen.getByRole("link", { name: /Library Room 101/ })).toHaveAttribute("href", "/resources/1");
+  expect(screen.getByRole("link", { name: "Library Room 101" })).toHaveAttribute("href", "/resources/1");
   expect(screen.getByText("Available")).toBeInTheDocument();
 
   rerender(<ResourceCard resource={{ ...room, available: false }} />);

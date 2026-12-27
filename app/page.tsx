@@ -1,40 +1,59 @@
 import Link from "next/link";
+import RoomSearch from "@/components/RoomSearch";
+import { listResources } from "@/lib/api";
+import { buildingColour, byBuilding } from "@/lib/buildings";
 
-export const dynamic = "force-static"; // SSG
+export const dynamic = "force-static"; // SSG: the building list is read once, at build time
 
-const steps = [
-  ["Find a room", "Search by room name or building and check the capacity."],
-  ["Pick a time", "Choose a start and an end. Overlapping bookings are refused."],
-  ["Track it", "Your dashboard shows each booking as staff confirm it."],
-];
+async function loadBuildings() {
+  try {
+    const { data } = await listResources({ limit: 50 }, { correlationId: `build-${crypto.randomUUID()}` });
+    return byBuilding(data);
+  } catch {
+    return []; // API down during the build: the page still works without the directory
+  }
+}
 
-export default function Home() {
+export default async function Home() {
+  const buildings = await loadBuildings();
   return (
-    <>
-      <section className="rounded-lg bg-ink px-6 py-12 text-white sm:px-10 sm:py-16">
-        <h1 className="max-w-xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          Book a study room on campus
-        </h1>
-        <p className="mt-4 max-w-lg text-lg text-white/80">
-          See the rooms in every block, reserve a time slot, and follow your bookings in one place.
+    <div className="grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
+      <div>
+        <h1>Book a study room on campus</h1>
+        <p className="mt-5 max-w-lg text-lg">
+          Look up a room, pick a time, and reserve it for yourself or your group. You need a student account to book.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/resources" className="inline-flex rounded-md bg-sun px-4 py-2.5 font-medium text-ink hover:bg-white">
-            Browse study rooms
-          </Link>
-          <Link href="/dashboard" className="inline-flex rounded-md border border-white/40 px-4 py-2.5 font-medium hover:border-white">
-            My bookings
-          </Link>
-        </div>
-      </section>
-      <section className="mt-10 grid gap-8 sm:grid-cols-3">
-        {steps.map(([title, text]) => (
-          <div key={title} className="border-t-2 border-brand pt-4">
-            <h2 className="font-semibold">{title}</h2>
-            <p className="mt-1 text-muted">{text}</p>
-          </div>
-        ))}
-      </section>
-    </>
+        <div className="mt-8"><RoomSearch /></div>
+        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+          <Link href="/resources" className="link">See all rooms</Link>
+          <Link href="/dashboard" className="link">Go to my bookings</Link>
+        </p>
+        <h2 className="mt-14">Good to know</h2>
+        <ul className="mt-3 max-w-lg list-disc space-y-2 pl-5">
+          <li>A room can only be booked once for any time. If yours overlaps another booking, you will be asked to choose a different time.</li>
+          <li>New bookings are pending until a member of staff confirms them.</li>
+          <li>Each booking has an ID. Give it to staff if you need help with it.</li>
+        </ul>
+      </div>
+      {buildings.length > 0 && (
+        <nav aria-labelledby="buildings">
+          <h2 id="buildings">Rooms by building</h2>
+          <ul className="mt-3 grid gap-1">
+            {buildings.map(([name, rooms]) => (
+              <li key={name}>
+                <Link
+                  href={`/resources?${new URLSearchParams({ q: name })}`}
+                  style={{ backgroundColor: buildingColour(name) }}
+                  className="flex min-h-14 items-center justify-between gap-4 px-4 text-lg font-bold text-white hover:underline"
+                >
+                  {name}
+                  <span className="font-normal whitespace-nowrap">{rooms.length} {rooms.length === 1 ? "room" : "rooms"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
   );
 }

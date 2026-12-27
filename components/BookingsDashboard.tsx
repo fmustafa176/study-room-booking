@@ -6,26 +6,17 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { request, RequestError } from "@/lib/client";
 import type { Booking, NewBooking, Page, Resource } from "@/lib/types";
+import Agenda from "./Agenda";
 import BookingForm from "./BookingForm";
 
 const BOOKINGS = ["bookings", "mine"];
 
-const day = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
-
-function when({ startTime, endTime }: Booking) {
-  const start = new Date(startTime);
-  const end = new Date(endTime);
-  const sameDay = start.toDateString() === end.toDateString();
-  return `${day.format(start)}, ${time.format(start)} to ${sameDay ? "" : `${day.format(end)}, `}${time.format(end)}`;
-}
-
 export default function BookingsDashboard() {
   const { data: session, status } = useSession();
-  if (status === "loading") return <p className="mt-6 text-muted">Loading…</p>;
+  if (status === "loading") return <p className="mt-8">Loading…</p>;
   if (session?.user.role === "staff") {
     return (
-      <p className="panel mt-6">
+      <p className="mt-6 text-lg">
         Staff accounts do not make bookings. <Link href="/staff" className="link">Go to the staff page</Link>
       </p>
     );
@@ -64,13 +55,12 @@ export function StudentBookings() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: BOOKINGS }),
   });
 
-  const roomName = (b: Booking) =>
-    b.resourceName ?? rooms.data?.data.find((r) => String(r.id) === String(b.resourceId))?.name ?? `Room ${b.resourceId}`;
+  const roomOf = (id: string) => rooms.data?.data.find((r) => String(r.id) === String(id));
 
   return (
-    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[20rem_1fr]">
+    <div className="mt-10 grid items-start gap-14 lg:grid-cols-[18rem_1fr]">
       {rooms.isPending ? (
-        <p className="panel text-muted">Loading rooms…</p>
+        <p>Loading rooms…</p>
       ) : rooms.isError ? (
         <LoadError message={rooms.error.message} retry={rooms.refetch} />
       ) : (
@@ -82,29 +72,19 @@ export function StudentBookings() {
             status: create.error instanceof RequestError ? create.error.status : 0,
             message: create.error.message,
           }}
+          booked={create.isSuccess ? create.variables.resourceName : undefined}
           onSubmit={(booking) => create.mutate(booking)}
         />
       )}
 
       {bookings.isPending ? (
-        <p className="panel text-muted" role="status">Loading your bookings…</p>
+        <p role="status">Loading your bookings…</p>
       ) : bookings.isError ? (
         <LoadError message={bookings.error.message} retry={bookings.refetch} />
       ) : bookings.data.length === 0 ? (
-        <p className="panel text-muted">You have no bookings yet. Use the form to make your first one.</p>
+        <p className="text-lg">You have no bookings yet. Choose a room and a time to make your first one.</p>
       ) : (
-        <ul aria-label="My bookings" className="grid gap-3">
-          {bookings.data.map((b) => (
-            <li key={b.id} className={`panel flex flex-wrap items-start justify-between gap-3 ${b.status === "saving" ? "opacity-60" : ""}`}>
-              <div>
-                <h2 className="font-semibold">{roomName(b)}</h2>
-                <p className="mt-1">{when(b)}</p>
-                {b.status !== "saving" && <p className="mt-1 text-sm text-muted">Booking ID <span className="font-mono">{b.id}</span></p>}
-              </div>
-              <span className="rounded bg-stone-200 px-2 py-0.5 text-sm font-medium text-stone-800 capitalize">{b.status}</span>
-            </li>
-          ))}
-        </ul>
+        <Agenda bookings={bookings.data} roomOf={roomOf} />
       )}
     </div>
   );
@@ -112,7 +92,7 @@ export function StudentBookings() {
 
 function LoadError({ message, retry }: { message: string; retry: () => void }) {
   return (
-    <div className="panel" role="alert">
+    <div role="alert">
       <p>{message}</p>
       <button className="btn-plain mt-4" onClick={() => retry()}>Try again</button>
     </div>
