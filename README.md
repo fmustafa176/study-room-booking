@@ -2,6 +2,9 @@
 
 CSC337 Lab Final. Faizan Mustafa, FA23-BCS-026, Variant 2 (study room / booking).
 
+- Live site: https://study-room-booking-two.vercel.app
+- Health check: https://study-room-booking-two.vercel.app/api/health
+
 Next.js App Router, TypeScript, Tailwind CSS, TanStack Query, NextAuth, pino.
 
 ## Run locally
