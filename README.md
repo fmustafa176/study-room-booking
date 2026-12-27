@@ -25,11 +25,15 @@ npm test                          # Jest, then Playwright
 
 ## Deploy
 
-`mock-api/server.mjs` stands in for the midterm API. It keeps data in memory, so it needs a host that runs a
-long-lived Node process (start command `node mock-api/server.mjs`). A deployed midterm API with the same endpoints
-can be used instead.
+Two Vercel projects are made from this repository:
 
-On Vercel, set `API_BASE_URL` and `NEXTAUTH_SECRET` under Settings > Environment Variables, then deploy.
+| Project | Folder | Environment variables |
+| --- | --- | --- |
+| Booking API (stands in for the midterm API) | `mock-api` | `API_TOKEN_SECRET`, plus `KV_REST_API_URL` and `KV_REST_API_TOKEN` from an Upstash Redis database |
+| Website | repository root | `API_BASE_URL` (the API project's URL), `NEXTAUTH_SECRET` |
+
+Without the Redis variables the API keeps bookings in memory, which is only suitable for local use.
+A deployed midterm API with the same endpoints can be used instead of the first project.
 
 ## Evidence
 
